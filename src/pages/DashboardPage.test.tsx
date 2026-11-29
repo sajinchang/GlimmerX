@@ -157,7 +157,13 @@ describe("DashboardPage", () => {
 
     // Column sizing hangs off this wrapper; `min-h-0` is what keeps the three
     // columns ending on the same line.
-    expect(container.querySelector('[data-print="panes"]')).not.toBeNull();
+    const panes = container.querySelector('[data-print="panes"]');
+    expect(panes).not.toBeNull();
+    expect(panes).toHaveClass("xl:overflow-hidden");
+    expect(panes).not.toHaveClass("lg:grid-cols-2");
+    for (const pane of Array.from(panes?.children ?? [])) {
+      expect(pane).toHaveClass("xl:overflow-y-auto");
+    }
 
     expect((await screen.findAllByText("餐饮")).length).toBeGreaterThan(0);
     expect((await screen.findAllByText("超市采购")).length).toBeGreaterThan(0);

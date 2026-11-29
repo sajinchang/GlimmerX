@@ -138,7 +138,7 @@ export function EChart({
       ref={hostRef}
       role="img"
       aria-label={label}
-      className={cn("echart w-full", className)}
+      className={cn("echart w-full min-w-0 overflow-hidden", className)}
       style={{ height }}
     />
   );

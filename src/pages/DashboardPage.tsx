@@ -26,7 +26,7 @@ import {
  * 0.9fr`): a time axis needs horizontal room, the table needs room for four
  * columns, and the side panels are lists that read fine narrow.
  *
- * From `lg` up the grid fills the viewport instead of growing with its
+ * From `xl` up the grid fills the viewport instead of growing with its
  * content, and each pane scrolls internally. That is what keeps the three
  * columns ending on the same line: card heights used to be decided by content,
  * so a column with two charts was 200 px taller than a column with one table
@@ -34,36 +34,34 @@ import {
  * definite, and it has to stay on the page root — `min-h-full` would let the
  * columns collapse back to their content.
  *
- * Below `lg` the viewport-filling layout must not apply. Every wrapper there
- * carries `min-h-0`, which makes each grid track's minimum contribution zero,
- * so the tracks split the viewport height evenly while the cards keep their
- * own minimum heights — six panes sharing one compressed column overflowed
- * their tracks and painted over the rows below. Small screens get natural
- * document flow instead: the grid grows, the page scrolls.
+ * Below `xl` the viewport-filling layout must not apply. Three panes cannot be
+ * placed in a two-column grid without wrapping the third pane onto another row,
+ * so medium widths use natural document flow instead. At `xl` and above the
+ * three columns share the viewport height and scroll internally.
  *
  * The greeting is gone on purpose. The header already says which page this is;
  * a second heading saying "welcome" above four numbers only delays them.
  */
 export function DashboardPage() {
   return (
-    <div className="flex min-h-full flex-col gap-3 lg:h-full lg:min-h-0">
+    <div className="flex min-h-full flex-col gap-3 xl:h-full xl:min-h-0">
       <DashboardStatusBar />
       <AttentionBar />
 
       <div
         data-print="panes"
-        className="grid gap-3 lg:min-h-0 lg:flex-1 lg:overflow-auto lg:grid-cols-2 xl:grid-cols-[1.2fr_1fr_0.9fr]"
+        className="grid gap-3 xl:min-h-0 xl:flex-1 xl:overflow-hidden xl:grid-cols-[1.2fr_1fr_0.9fr]"
       >
-        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+        <div className="flex min-w-0 flex-col gap-3 xl:min-h-0 xl:overflow-y-auto">
           <MonthlyIncomeExpenseChart />
           <CategoryBreakdownChart />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+        <div className="flex min-w-0 flex-col gap-3 xl:min-h-0 xl:overflow-y-auto">
           <RecentTransactionsCard />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+        <div className="flex min-w-0 flex-col gap-3 xl:min-h-0 xl:overflow-y-auto">
           <BudgetOverviewCard />
           <AccountBalanceList />
           <TopExpensesList />

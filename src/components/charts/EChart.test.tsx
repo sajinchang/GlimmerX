@@ -45,7 +45,10 @@ describe("EChart", () => {
   it("describes itself to a screen reader", () => {
     render(<EChart option={{}} label="净资产走势" />);
 
-    expect(screen.getByRole("img", { name: "净资产走势" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "净资产走势" })).toHaveClass(
+      "min-w-0",
+      "overflow-hidden",
+    );
   });
 
   it("does not paint a chart that has no size", () => {

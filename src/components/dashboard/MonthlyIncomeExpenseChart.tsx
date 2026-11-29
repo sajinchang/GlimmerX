@@ -95,7 +95,10 @@ export function MonthlyIncomeExpenseChart() {
   const hasData = chartData.some((d) => d.hasTransactions);
 
   return (
-    <Card elevation="raise" className="flex min-h-[190px] flex-1 flex-col">
+    <Card
+      elevation="raise"
+      className="flex h-[280px] min-w-0 flex-none flex-col xl:h-auto xl:min-h-[190px] xl:flex-1"
+    >
       <CardHeader>
         <CardTitle>{t("dashboard.monthlyChart")}</CardTitle>
       </CardHeader>

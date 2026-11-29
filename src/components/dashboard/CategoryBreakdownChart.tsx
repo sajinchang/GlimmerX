@@ -118,7 +118,10 @@ export function CategoryBreakdownChart() {
   const hasData = chartData.length > 0;
 
   return (
-    <Card elevation="raise" className="flex h-[300px] shrink-0 flex-col">
+    <Card
+      elevation="raise"
+      className="flex h-[300px] min-w-0 shrink-0 flex-col"
+    >
       <CardHeader>
         <CardTitle>{t("dashboard.categoryBreakdown")}</CardTitle>
       </CardHeader>
