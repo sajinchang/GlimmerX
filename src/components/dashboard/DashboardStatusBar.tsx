@@ -63,10 +63,12 @@ export function DashboardStatusBar() {
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="font-mono text-income">
-            {isLoading ? "--" : formatAmountWithSign(balance)}
+          <span>
+            {t("dashboard.monthBalance")}{" "}
+            <b className="font-mono font-normal text-income">
+              {isLoading ? "--" : formatAmountWithSign(balance)}
+            </b>
           </span>
-          <span>{t("dashboard.monthBalance")}</span>
           <span aria-hidden>·</span>
           <span>
             {t("dashboard.assetsShort")}{" "}
