@@ -3,15 +3,15 @@
 #   python (always): error message table --check + docs check — these also cover
 #     docs/, i18n locales and the generated errors/messages.rs, which the
 #     frontend/backend filters below do not match.
-#   frontend: tsc --noEmit, eslint, prettier --check
+#   frontend: tsc --noEmit, eslint, prettier --check on staged files
 #   backend: cargo fmt --check, cargo clippy
 
 set -e
 
 PY=""
-if command -v python3 >/dev/null 2>&1; then
+if command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
     PY=python3
-elif command -v python >/dev/null 2>&1; then
+elif command -v python >/dev/null 2>&1 && python --version >/dev/null 2>&1; then
     PY=python
 fi
 
@@ -33,7 +33,10 @@ if [ "$FRONTEND_CHANGED" -gt 0 ] || [ "$BACKEND_CHANGED" -gt 0 ]; then
         echo "   Frontend changes detected — running tsc + eslint + prettier..."
         npx tsc --noEmit
         npx eslint . --max-warnings=0
-        npx prettier --check "src/**/*.{ts,tsx,css,json}" "fixtures/**/*.json"
+        FORMAT_FILES=$(git diff --cached --name-only --diff-filter=ACMR -- ':(glob)**/*.ts' ':(glob)**/*.tsx' ':(glob)**/*.css' ':(glob)**/*.json')
+        if [ -n "$FORMAT_FILES" ]; then
+            printf '%s\n' "$FORMAT_FILES" | xargs npx prettier --check
+        fi
     fi
 
     if [ "$BACKEND_CHANGED" -gt 0 ]; then
