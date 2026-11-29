@@ -35,10 +35,24 @@ describe("Header", () => {
   it("provides a native window drag region", () => {
     const { container } = renderWithProviders(<Header />);
 
-    expect(container.querySelector("[data-tauri-drag-region]")).not.toBeNull();
+    const header = screen.getByRole("banner");
+    expect(header).toHaveAttribute("data-tauri-drag-region");
+    expect(
+      container.querySelectorAll("[data-tauri-drag-region]").length,
+    ).toBeGreaterThan(1);
     expect(screen.getByRole("heading")).toHaveAttribute(
       "data-tauri-drag-region",
     );
+  });
+
+  it("keeps header actions outside the drag region", () => {
+    renderWithProviders(<Header onQuickAdd={vi.fn()} />);
+
+    expect(
+      screen
+        .getByRole("button", { name: "快速记账" })
+        .closest('[data-tauri-drag-region="false"]'),
+    ).not.toBeNull();
   });
 
   it("collapses the sidebar and persists the choice", () => {

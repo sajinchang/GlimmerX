@@ -36,6 +36,7 @@ import {
 import { FileWarning, Trash2 } from "lucide-react";
 import { open as dialogOpen, save } from "@tauri-apps/plugin-dialog";
 import { documentDir, homeDir, resolve } from "@tauri-apps/api/path";
+import { WindowTitlebar } from "@/components/layout/WindowTitlebar";
 
 const DEFAULT_DB_FILENAME = "glimmerx.db";
 
@@ -95,6 +96,23 @@ export function UnlockPage() {
   }, [recentDbs]);
 
   const isCreateMode = mode === "create";
+  const languageSelector = (
+    <Select
+      value={language}
+      onValueChange={(v) => setLanguage(v as SupportedLanguage)}
+    >
+      <SelectTrigger className="w-[120px]" aria-label={t("settings.language")}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper" align="end" sideOffset={4}>
+        {LANGUAGE_OPTIONS.map((opt) => (
+          <SelectItem key={opt.value} value={opt.value}>
+            {opt.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 
   const handleSelectNewDb = async () => {
     let defaultPath = DEFAULT_DB_FILENAME;
@@ -229,237 +247,207 @@ export function UnlockPage() {
   // ── Mode: select ──────────────────────────────────────
   if (mode === "select") {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="absolute right-4 top-4">
-          <Select
-            value={language}
-            onValueChange={(v) => setLanguage(v as SupportedLanguage)}
-          >
-            <SelectTrigger className="w-[120px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl font-medium">
-              {t("unlock.title")}
-            </CardTitle>
-            <CardDescription>{t("unlock.selectAction")}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button
-              className="w-full"
-              onClick={handleSelectNewDb}
-              variant="default"
-            >
-              {t("unlock.createNewLedger")}
-            </Button>
-            <Button
-              className="w-full"
-              onClick={handleSelectExistingDb}
-              variant="outline"
-            >
-              {t("unlock.openExistingLedger")}
-            </Button>
-          </CardContent>
-          {recentList.length > 0 && (
-            <CardFooter className="flex flex-col gap-2 border-t pt-4">
-              <p className="text-xs text-muted-foreground">
-                {t("unlock.recentlyOpened")}
-              </p>
-              {recentList.map((db) => {
-                const isMissing = db.exists === false;
-                return (
-                  <div
-                    key={db.path}
-                    className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm ${isMissing ? "opacity-60" : "hover:bg-accent"} cursor-pointer`}
-                    onClick={() => !isMissing && handleSelectRecent(db.path)}
-                  >
-                    <div className="flex min-w-0 flex-col">
-                      <span
-                        className={`truncate font-medium ${isMissing ? "line-through text-muted-foreground" : ""}`}
-                      >
-                        {isMissing && (
-                          <FileWarning className="mr-1 inline h-3 w-3 text-destructive" />
-                        )}
-                        {db.label}
-                      </span>
-                      <span
-                        className="truncate text-xs text-muted-foreground"
-                        title={db.path}
-                      >
-                        {db.path}
-                      </span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      className="shrink-0 text-destructive"
-                      onClick={(e) => handleRemoveRecent(db.path, e)}
+      <div className="flex h-screen w-full flex-col bg-background">
+        <WindowTitlebar actions={languageSelector} />
+        <main className="flex min-h-0 flex-1 items-center justify-center p-4">
+          <Card className="w-full max-w-md">
+            <CardHeader className="text-center">
+              <CardTitle className="text-xl font-medium">
+                {t("unlock.title")}
+              </CardTitle>
+              <CardDescription>{t("unlock.selectAction")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button
+                className="w-full"
+                onClick={handleSelectNewDb}
+                variant="default"
+              >
+                {t("unlock.createNewLedger")}
+              </Button>
+              <Button
+                className="w-full"
+                onClick={handleSelectExistingDb}
+                variant="outline"
+              >
+                {t("unlock.openExistingLedger")}
+              </Button>
+            </CardContent>
+            {recentList.length > 0 && (
+              <CardFooter className="flex flex-col gap-2 border-t pt-4">
+                <p className="text-xs text-muted-foreground">
+                  {t("unlock.recentlyOpened")}
+                </p>
+                {recentList.map((db) => {
+                  const isMissing = db.exists === false;
+                  return (
+                    <div
+                      key={db.path}
+                      className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm ${isMissing ? "opacity-60" : "hover:bg-accent"} cursor-pointer`}
+                      onClick={() => !isMissing && handleSelectRecent(db.path)}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                );
-              })}
-            </CardFooter>
-          )}
-        </Card>
+                      <div className="flex min-w-0 flex-col">
+                        <span
+                          className={`truncate font-medium ${isMissing ? "line-through text-muted-foreground" : ""}`}
+                        >
+                          {isMissing && (
+                            <FileWarning className="mr-1 inline h-3 w-3 text-destructive" />
+                          )}
+                          {db.label}
+                        </span>
+                        <span
+                          className="truncate text-xs text-muted-foreground"
+                          title={db.path}
+                        >
+                          {db.path}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        className="shrink-0 text-destructive"
+                        onClick={(e) => handleRemoveRecent(db.path, e)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  );
+                })}
+              </CardFooter>
+            )}
+          </Card>
+        </main>
       </div>
     );
   }
 
   // ── Mode: create or open ──────────────────────────────
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-background">
-      <div className="absolute right-4 top-4">
-        <Select
-          value={language}
-          onValueChange={(v) => setLanguage(v as SupportedLanguage)}
-        >
-          <SelectTrigger className="w-[120px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {LANGUAGE_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl font-medium">
-            {t("unlock.title")}
-          </CardTitle>
-          <CardDescription>
-            {isCreateMode ? (
-              <>
-                {t("unlock.createLedger")}
-                <span className="mt-1 block truncate text-xs text-muted-foreground">
-                  {selectedPath}
-                </span>
-              </>
-            ) : (
-              <>
-                {t("unlock.enterPasswordToUnlock")}
-                <span className="mt-1 block truncate text-xs text-muted-foreground">
-                  {selectedPath}
-                </span>
-              </>
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Password cannot be recovered warning (create only) */}
-            {isCreateMode && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm">
-                <p className="font-medium text-destructive">
-                  {t("unlock.rememberYourPassword")}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  <Trans
-                    i18nKey="unlock.passwordWarning"
-                    components={{
-                      1: <span className="font-medium text-destructive" />,
-                    }}
-                  />
-                </p>
-              </div>
-            )}
-
-            {/* Password field */}
-            <div className="space-y-2">
-              <Label htmlFor="password">{t("unlock.password")}</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder={
-                  isCreateMode
-                    ? t("unlock.setEncryptionPassword")
-                    : t("unlock.enterPassword")
-                }
-                autoComplete={
-                  isCreateMode ? "new-password" : "current-password"
-                }
-                autoFocus={!isCreateMode}
-                {...register("password", {
-                  required: t("unlock.passwordRequired"),
-                  minLength: {
-                    value: 3,
-                    message: t("unlock.passwordMinLength"),
-                  },
-                })}
-              />
-              {errors.password && (
-                <p className="text-sm text-destructive">
-                  {errors.password.message}
-                </p>
+    <div className="flex h-screen w-full flex-col bg-background">
+      <WindowTitlebar actions={languageSelector} />
+      <main className="flex min-h-0 flex-1 items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-xl font-medium">
+              {t("unlock.title")}
+            </CardTitle>
+            <CardDescription>
+              {isCreateMode ? (
+                <>
+                  {t("unlock.createLedger")}
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    {selectedPath}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {t("unlock.enterPasswordToUnlock")}
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    {selectedPath}
+                  </span>
+                </>
               )}
-            </div>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              {/* Password cannot be recovered warning (create only) */}
+              {isCreateMode && (
+                <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm">
+                  <p className="font-medium text-destructive">
+                    {t("unlock.rememberYourPassword")}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    <Trans
+                      i18nKey="unlock.passwordWarning"
+                      components={{
+                        1: <span className="font-medium text-destructive" />,
+                      }}
+                    />
+                  </p>
+                </div>
+              )}
 
-            {/* Confirm password (create only) */}
-            {isCreateMode && (
+              {/* Password field */}
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">
-                  {t("unlock.confirmPassword")}
-                </Label>
+                <Label htmlFor="password">{t("unlock.password")}</Label>
                 <Input
-                  id="confirmPassword"
+                  id="password"
                   type="password"
-                  placeholder={t("unlock.reenterPassword")}
-                  autoComplete="new-password"
-                  {...register("confirmPassword", {
-                    required: t("unlock.confirmPasswordRequired"),
-                    validate: (val) =>
-                      val === watch("password") ||
-                      t("unlock.passwordsDoNotMatch"),
+                  placeholder={
+                    isCreateMode
+                      ? t("unlock.setEncryptionPassword")
+                      : t("unlock.enterPassword")
+                  }
+                  autoComplete={
+                    isCreateMode ? "new-password" : "current-password"
+                  }
+                  autoFocus={!isCreateMode}
+                  {...register("password", {
+                    required: t("unlock.passwordRequired"),
+                    minLength: {
+                      value: 3,
+                      message: t("unlock.passwordMinLength"),
+                    },
                   })}
                 />
-                {errors.confirmPassword && (
+                {errors.password && (
                   <p className="text-sm text-destructive">
-                    {errors.confirmPassword.message}
+                    {errors.password.message}
                   </p>
                 )}
               </div>
-            )}
 
-            {/* Actions */}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1"
-                onClick={handleBack}
-              >
-                {t("common.back")}
-              </Button>
-              <Button type="submit" className="flex-1" disabled={loading}>
-                {loading
-                  ? isCreateMode
-                    ? t("unlock.creating")
-                    : t("common.processing")
-                  : isCreateMode
-                    ? t("common.create")
-                    : t("unlock.enterPasswordToUnlock")}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+              {/* Confirm password (create only) */}
+              {isCreateMode && (
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">
+                    {t("unlock.confirmPassword")}
+                  </Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder={t("unlock.reenterPassword")}
+                    autoComplete="new-password"
+                    {...register("confirmPassword", {
+                      required: t("unlock.confirmPasswordRequired"),
+                      validate: (val) =>
+                        val === watch("password") ||
+                        t("unlock.passwordsDoNotMatch"),
+                    })}
+                  />
+                  {errors.confirmPassword && (
+                    <p className="text-sm text-destructive">
+                      {errors.confirmPassword.message}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={handleBack}
+                >
+                  {t("common.back")}
+                </Button>
+                <Button type="submit" className="flex-1" disabled={loading}>
+                  {loading
+                    ? isCreateMode
+                      ? t("unlock.creating")
+                      : t("common.processing")
+                    : isCreateMode
+                      ? t("common.create")
+                      : t("unlock.enterPasswordToUnlock")}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }

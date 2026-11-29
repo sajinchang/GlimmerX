@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/test-utils/render";
+import { clickOption, openSelect } from "@/test-utils/radix";
 
 const { api } = vi.hoisted(() => ({
   api: {
@@ -49,6 +50,7 @@ vi.mock("sonner", () => ({
 
 import { UnlockPage } from "@/pages/UnlockPage";
 import { useDbStore } from "@/stores/dbStore";
+import { useLanguageStore } from "@/stores/languageStore";
 import { toast } from "sonner";
 
 const RECENT = [
@@ -110,12 +112,34 @@ describe("UnlockPage", () => {
       currentDbPath: null,
       isFreshDb: false,
     });
+    useLanguageStore.getState().setLanguage("zh");
   });
 
   it("asks for the recent ledgers on mount", async () => {
     renderWithProviders(<UnlockPage />);
 
     await waitFor(() => expect(api.dbListRecent).toHaveBeenCalled());
+  });
+
+  it("provides a draggable window titlebar around the ledger picker", async () => {
+    renderWithProviders(<UnlockPage />);
+
+    const header = await screen.findByRole("banner");
+    expect(header).toHaveAttribute("data-tauri-drag-region");
+    expect(
+      screen.getByRole("combobox").closest('[data-tauri-drag-region="false"]'),
+    ).not.toBeNull();
+  });
+
+  it("switches the interface language from the titlebar", async () => {
+    renderWithProviders(<UnlockPage />);
+
+    await openSelect(await screen.findByRole("combobox", { name: "语言" }));
+    clickOption("English");
+
+    await waitFor(() =>
+      expect(useLanguageStore.getState().language).toBe("en"),
+    );
   });
 
   it("offers the ledger picker to open", async () => {

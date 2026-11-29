@@ -80,7 +80,8 @@ export function WindowControls() {
     <div
       role="group"
       aria-label={t("window.controls")}
-      className="flex h-full shrink-0"
+      data-tauri-drag-region="false"
+      className="flex h-full shrink-0 [-webkit-app-region:no-drag]"
     >
       <button
         type="button"

@@ -44,9 +44,11 @@ export function Header({ onQuickAdd, onAiInput }: HeaderProps) {
     <TooltipProvider>
       <header
         data-print="hide"
-        className="relative flex h-11 shrink-0 select-none border-b bg-card"
+        data-tauri-drag-region
+        className="relative flex h-11 shrink-0 select-none border-b bg-card [-webkit-app-region:drag]"
       >
         <div
+          data-tauri-drag-region
           className={cn(
             "relative z-10 flex h-full shrink-0 items-center overflow-hidden border-r bg-card",
             "transition-[width] duration-200 ease-out motion-reduce:transition-none",
@@ -55,7 +57,7 @@ export function Header({ onQuickAdd, onAiInput }: HeaderProps) {
         >
           <span
             className={cn(
-              "truncate text-sm font-medium tracking-[0.02em]",
+              "truncate text-sm font-medium tracking-[0.02em] pointer-events-none",
               collapsed && "sr-only",
             )}
           >
@@ -91,7 +93,10 @@ export function Header({ onQuickAdd, onAiInput }: HeaderProps) {
           </h1>
         </div>
 
-        <div className="relative z-10 ml-auto flex h-full min-w-0 max-w-[65%] flex-1 items-center overflow-x-auto px-2">
+        <div
+          className="relative z-10 ml-auto flex h-full min-w-0 max-w-[65%] shrink-0 items-center overflow-x-auto px-2 [-webkit-app-region:no-drag]"
+          data-tauri-drag-region="false"
+        >
           <div className="ml-auto flex min-w-max shrink-0 items-center gap-2">
             {actions}
             {onAiInput && (
