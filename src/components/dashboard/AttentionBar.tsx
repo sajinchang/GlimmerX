@@ -47,7 +47,7 @@ export function AttentionBar() {
   }
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-signal/30 bg-signal/5 px-3 py-2">
+    <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-signal/30 bg-signal/5 px-4 py-2">
       <span className="text-xs tracking-wide text-signal">
         {t("dashboard.attention")}
       </span>

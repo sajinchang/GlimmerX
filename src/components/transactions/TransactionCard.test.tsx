@@ -1,8 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { TransactionCard } from "@/components/transactions/TransactionCard";
 import { renderWithProviders } from "@/test-utils/render";
 import type { TransactionListItem } from "@/types";
+
+const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
+
+vi.mock("react-router", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router")>();
+  return { ...actual, useNavigate: () => navigate };
+});
 
 function transaction(
   overrides: Partial<TransactionListItem> = {},
@@ -23,15 +30,44 @@ function transaction(
 }
 
 describe("TransactionCard", () => {
-  it("shows the transaction", () => {
+  beforeEach(() => {
+    navigate.mockReset();
+  });
+
+  it("shows the transaction with a signed expense amount", () => {
     renderWithProviders(<TransactionCard transaction={transaction()} />);
 
     expect(screen.getByText("买菜")).toBeInTheDocument();
-    expect(screen.getByText("¥50.00")).toBeInTheDocument();
-    expect(screen.getByText("🍚 餐饮")).toBeInTheDocument();
+    expect(screen.getByText("-¥50.00")).toBeInTheDocument();
+    expect(screen.getByText(/🍚 餐饮/)).toBeInTheDocument();
   });
 
-  it("names the accounts a split transaction touched", () => {
+  it("shows income with an explicit positive sign", () => {
+    renderWithProviders(
+      <TransactionCard
+        transaction={transaction({ displayAmount: 5000, flowAmount: 5000 })}
+      />,
+    );
+
+    expect(screen.getByText("+¥50.00")).toBeInTheDocument();
+  });
+
+  it("keeps transfers neutral and shows the transferred amount", () => {
+    renderWithProviders(
+      <TransactionCard
+        transaction={transaction({
+          categoryNames: [],
+          categoryIcon: null,
+          displayAmount: 5000,
+          flowAmount: 0,
+        })}
+      />,
+    );
+
+    expect(screen.getByText("¥50.00")).toBeInTheDocument();
+  });
+
+  it("compresses postings into an account path without repeating amounts", () => {
     renderWithProviders(
       <TransactionCard
         transaction={transaction({
@@ -43,8 +79,9 @@ describe("TransactionCard", () => {
       />,
     );
 
-    expect(screen.getByText("餐饮 -¥50.00")).toBeInTheDocument();
-    expect(screen.getByText("现金 ¥50.00")).toBeInTheDocument();
+    expect(screen.getByText("餐饮 → 现金")).toBeInTheDocument();
+    expect(screen.queryByText("餐饮 -¥50.00")).toBeNull();
+    expect(screen.queryByText("现金 ¥50.00")).toBeNull();
   });
 
   it("counts the categories of a split transaction", () => {
@@ -57,7 +94,7 @@ describe("TransactionCard", () => {
       />,
     );
 
-    expect(screen.getByText("餐饮、交通 等 1 项")).toBeInTheDocument();
+    expect(screen.getByText(/餐饮、交通 等 1 项/)).toBeInTheDocument();
   });
 
   it("keeps the transaction without a description readable", () => {
@@ -65,7 +102,7 @@ describe("TransactionCard", () => {
       <TransactionCard transaction={transaction({ description: "" })} />,
     );
 
-    expect(screen.getByText("-")).toBeInTheDocument();
+    expect(screen.getByText("无描述")).toBeInTheDocument();
   });
 
   it("hides the category of a transaction without one", () => {
@@ -75,7 +112,27 @@ describe("TransactionCard", () => {
       />,
     );
 
-    expect(screen.queryByText("🍚 餐饮")).toBeNull();
+    expect(screen.queryByText(/🍚 餐饮/)).toBeNull();
+  });
+
+  it("does not repeat the date group or creation metadata in the row", () => {
+    renderWithProviders(<TransactionCard transaction={transaction()} />);
+
+    expect(screen.queryByText(/录入/)).toBeNull();
+    expect(screen.queryByText("11-05")).toBeNull();
+  });
+
+  it("exposes the row as a keyboard-accessible link", () => {
+    renderWithProviders(<TransactionCard transaction={transaction()} />);
+
+    const link = screen.getByRole("link", { name: /买菜/ });
+    expect(link).toHaveAttribute("tabindex", "0");
+
+    fireEvent.keyDown(link, { key: "Enter" });
+    fireEvent.keyDown(link, { key: " " });
+
+    expect(navigate).toHaveBeenNthCalledWith(1, "/transactions/t1");
+    expect(navigate).toHaveBeenNthCalledWith(2, "/transactions/t1");
   });
 
   it("opens the transaction when it is pressed", () => {
@@ -83,7 +140,7 @@ describe("TransactionCard", () => {
 
     fireEvent.click(screen.getByText("买菜"));
 
-    // The card navigates to the detail page.
+    expect(navigate).toHaveBeenCalledWith("/transactions/t1");
     expect(screen.getByText("买菜")).toBeInTheDocument();
   });
 
@@ -109,6 +166,34 @@ describe("TransactionCard", () => {
 
     fireEvent.click(buttons[1] as HTMLElement);
     expect(onDelete).toHaveBeenCalled();
+  });
+
+  it("keeps keyboard activation on the row actions", () => {
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    renderWithProviders(
+      <TransactionCard
+        transaction={transaction()}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />,
+    );
+
+    fireEvent.mouseEnter(screen.getByText("买菜"));
+    const edit = screen.getByRole("button", { name: "编辑" });
+    const remove = screen.getByRole("button", { name: "删除" });
+
+    fireEvent.keyDown(edit, { key: "Enter" });
+    fireEvent.keyDown(remove, { key: " " });
+
+    expect(navigate).not.toHaveBeenCalled();
+
+    fireEvent.click(edit);
+    fireEvent.click(remove);
+
+    expect(onEdit).toHaveBeenCalledWith(transaction());
+    expect(onDelete).toHaveBeenCalledWith(transaction());
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("hides the actions again when the pointer leaves", () => {

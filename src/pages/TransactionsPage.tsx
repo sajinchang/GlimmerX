@@ -34,17 +34,22 @@ import { useHeaderActions } from "@/contexts/HeaderContext";
  * combining items for the same date and preserving sort order. */
 function mergeDateGroups(
   pages: TransactionListResponse[],
-): TransactionDateGroup[] {
-  const groupMap = new Map<string, TransactionDateGroup>();
+): Array<Pick<TransactionDateGroup, "date" | "items">> {
+  const groupMap = new Map<
+    string,
+    Pick<TransactionDateGroup, "date" | "items">
+  >();
 
   for (const page of pages) {
     for (const group of page.dateGroups) {
       const existing = groupMap.get(group.date);
       if (existing) {
         existing.items.push(...group.items);
-        existing.dayTotal += group.dayTotal;
       } else {
-        groupMap.set(group.date, { ...group, items: [...group.items] });
+        groupMap.set(group.date, {
+          date: group.date,
+          items: [...group.items],
+        });
       }
     }
   }
@@ -63,7 +68,7 @@ export function TransactionsPage() {
 
   const headerActions = useMemo(
     () => (
-      <Button size="sm" onClick={() => setFormOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
         <Plus className="h-4 w-4 mr-1" />
         {t("transactions.create")}
       </Button>
@@ -158,33 +163,49 @@ export function TransactionsPage() {
   const isError = infiniteQuery.isError;
   const hasNextPage = infiniteQuery.hasNextPage ?? false;
   const isFetchingNextPage = infiniteQuery.isFetchingNextPage;
+  const hasActiveScope = Boolean(
+    searchQuery ||
+    filter.fromDate ||
+    filter.toDate ||
+    filter.minAmount !== undefined ||
+    filter.maxAmount !== undefined ||
+    filter.accountId ||
+    filter.categoryId,
+  );
 
   return (
     <div className="h-full flex flex-col">
-      {/* Search Input */}
-      <div className="px-6 py-2 border-b bg-muted/10">
-        <div className="flex items-center gap-2">
-          <Search className="h-4 w-4 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder={t("transactions.searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="h-8 flex-1"
-          />
+      <div className="shrink-0 border-b bg-card px-6 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-0 flex-1 basis-64">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder={t("transactions.searchPlaceholder")}
+              value={searchQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              className="h-8 pl-8"
+            />
+          </div>
+          {accounts && categories && (
+            <TransactionFilterPanel
+              filter={filter}
+              accounts={accounts}
+              categories={categories}
+              onClearFilter={handleClearFilter}
+              onChange={handleFilterChange}
+            />
+          )}
+        </div>
+        <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+          <span>
+            {hasActiveScope
+              ? t("transactions.filteredScope")
+              : t("transactions.allTransactions")}
+          </span>
+          <span>{t("transactions.dateNewestFirst")}</span>
         </div>
       </div>
-
-      {/* Filter Panel */}
-      {accounts && categories && (
-        <TransactionFilterPanel
-          filter={filter}
-          accounts={accounts}
-          categories={categories}
-          onClearFilter={handleClearFilter}
-          onChange={handleFilterChange}
-        />
-      )}
 
       {/* Main Content */}
       {isLoading && (
@@ -200,12 +221,17 @@ export function TransactionsPage() {
       )}
 
       {!isLoading && !isError && flattenedItems.length === 0 && (
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <span className="text-muted-foreground">
-            {searchQuery
+            {hasActiveScope
               ? t("transactions.noResults")
               : t("transactions.noTransactions")}
           </span>
+          {hasActiveScope && (
+            <Button variant="outline" size="sm" onClick={handleClearFilter}>
+              {t("common.clearFilter")}
+            </Button>
+          )}
         </div>
       )}
 

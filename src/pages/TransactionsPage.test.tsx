@@ -34,10 +34,10 @@ vi.mock("@tanstack/react-virtual", () => ({
       Array.from({ length: options.count }, (_, index) => ({
         index,
         key: index,
-        size: 64,
-        start: index * 64,
+        size: 52,
+        start: index * 52,
       })),
-    getTotalSize: () => options.count * 64,
+    getTotalSize: () => options.count * 52,
   }),
 }));
 
@@ -83,10 +83,18 @@ describe("TransactionsPage", () => {
     api.categoryList.mockResolvedValue([]);
   });
 
-  it("renders the search and filter bar", async () => {
+  it("renders the compact search and filter toolbar", async () => {
     const { container } = renderWithProviders(<TransactionsPage />);
 
     expect(container.querySelector("input")).not.toBeNull();
+    expect(
+      await screen.findByPlaceholderText("搜索交易描述..."),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "更多筛选" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("全部交易")).toBeInTheDocument();
+    expect(screen.getByText("按日期倒序")).toBeInTheDocument();
   });
 
   it("asks for the first page of transactions", async () => {
@@ -105,7 +113,7 @@ describe("TransactionsPage", () => {
     expect(await screen.findByText("暂无交易")).toBeInTheDocument();
   });
 
-  it("says so when the search found nothing", async () => {
+  it("says so when the search found nothing and offers a reset", async () => {
     api.transactionListPaginated.mockResolvedValue(page(1, false, []));
     renderWithProviders(<TransactionsPage />);
 
@@ -113,6 +121,31 @@ describe("TransactionsPage", () => {
     fireEvent.change(search, { target: { value: "xyz" } });
 
     expect(await screen.findByText("未找到匹配的交易")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "清除筛选" }));
+    expect(search).toHaveValue("");
+    expect(await screen.findByText("暂无交易")).toBeInTheDocument();
+  });
+
+  it("says so when a non-search filter found nothing and offers a reset", async () => {
+    api.accountList.mockResolvedValue([
+      {
+        id: "acc1",
+        name: "现金",
+        account_type: "asset",
+        is_active: true,
+      },
+    ]);
+    api.transactionListPaginated.mockResolvedValue(page(1, false, []));
+    renderWithProviders(<TransactionsPage />);
+
+    const account = await screen.findByRole("combobox", { name: "账户" });
+    await openSelect(account);
+    clickOption("现金");
+
+    expect(await screen.findByText("未找到匹配的交易")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "清除筛选" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("reports a list it cannot read", async () => {
@@ -126,6 +159,7 @@ describe("TransactionsPage", () => {
     renderWithProviders(<TransactionsPage />);
 
     expect(await screen.findByText("买菜")).toBeInTheDocument();
+    expect(screen.getByText("-¥50.00")).toBeInTheDocument();
   });
 
   it("asks for the next page when the reader reaches the end", async () => {

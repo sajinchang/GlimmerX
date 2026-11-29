@@ -190,8 +190,6 @@
     oklch(0.2 0.02 250 / 0.05),
     oklch(0.2 0.02 250 / 0)
   );
-  --grid-line: oklch(0.2 0.02 250 / 0.045);
-  --grid-major: oklch(0.2 0.02 250 / 0.085);
 
   /* Unprefixed alias for libraries that ask for one default radius instead of
      a token (sonner's toast does). A `@theme` entry would be pruned as soon as
@@ -269,8 +267,6 @@
     oklch(0 0 0 / 0.22),
     oklch(0 0 0 / 0)
   );
-  --grid-line: oklch(1 0 0 / 0.055);
-  --grid-major: oklch(1 0 0 / 0.095);
 
   --s-base: 0.17;
   --s-card: 0.212;
@@ -438,55 +434,18 @@
   }
 }
 
-/* ── Calibrated substrate ───────────────────────────────────────────────────
-   Tufte would delete a decorative grid: it is ink that carries no data. Here
-   the grid is a scale — 32 px is a week, the 160 px major line is five weeks —
-   and the 90-day activity strip is aligned to it. Erase it and the reader
-   loses the time axis. The single warm wash in the upper left is the light
-   source every raised panel's bevel agrees with, not an ambient gradient. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(
-      760px 460px at 8% -12%,
-      color-mix(in srgb, var(--color-signal) 8%, transparent),
-      transparent 62%
-    ),
-    repeating-linear-gradient(
-      0deg,
-      var(--grid-line) 0 1px,
-      transparent 1px 32px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      var(--grid-line) 0 1px,
-      transparent 1px 32px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      var(--grid-major) 0 1px,
-      transparent 1px 160px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      var(--grid-major) 0 1px,
-      transparent 1px 160px
-    );
-  mask-image: radial-gradient(125% 105% at 18% 0%, #000 45%, transparent 98%);
-}
-
-#root {
-  position: relative;
-  z-index: 1;
-}
-
 /* Three surfaces, one vocabulary. Content panels stay opaque: Fluent reserves
    Acrylic for transient surfaces only, and a blurred panel behind a column of
    amounts costs contrast for no information. */
+[data-print="shell"] {
+  background-image: radial-gradient(
+    760px 460px at 8% -12%,
+    color-mix(in srgb, var(--color-signal) 8%, transparent),
+    transparent 62%
+  );
+  background-repeat: no-repeat;
+}
+
 [data-elevation="raise"] {
   background-image: var(--surface-raise);
   border-top-color: var(--bevel-hi);
@@ -551,12 +510,6 @@ body::before {
     --shadow-well: none;
     --surface-raise: none;
     --surface-well: none;
-    --grid-line: transparent;
-    --grid-major: transparent;
-  }
-
-  body::before {
-    display: none;
   }
 
   @page {
@@ -578,6 +531,10 @@ body::before {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
+  }
+
+  [data-print="shell"] {
+    background-image: none !important;
   }
 
   [data-print="page"] {

@@ -1,22 +1,29 @@
 import { create } from "zustand";
 
-/**
- * Small UI store for overlays that must be reachable from outside the
- * AppShell — currently only the quick-add dialog.
- *
- * It is a store rather than component state because the lock sequence has to
- * close that dialog from outside the React tree: a half-filled form with
- * amounts in it must not survive a lock. `utils/session.ts` reaches in through
- * `closeQuickAdd()` when the ledger shuts.
- */
+const SIDEBAR_COLLAPSED_KEY = "glimmerx:sidebar-collapsed";
+
+function readSidebarPreference(): boolean | null {
+  const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+  if (saved === "true") return true;
+  if (saved === "false") return false;
+  return null;
+}
+
 interface UiState {
   quickAddOpen: boolean;
+  sidebarCollapsed: boolean | null;
   closeQuickAdd: () => void;
   setQuickAddOpen: (open: boolean) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
   quickAddOpen: false,
+  sidebarCollapsed: readSidebarPreference(),
   closeQuickAdd: () => set({ quickAddOpen: false }),
   setQuickAddOpen: (open: boolean) => set({ quickAddOpen: open }),
+  setSidebarCollapsed: (collapsed: boolean) => {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+    set({ sidebarCollapsed: collapsed });
+  },
 }));

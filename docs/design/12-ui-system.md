@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | Tailwind 派生层 | `@theme` | `--color-background` / `--color-card` / `--color-secondary` / `--color-accent` / `--color-popover` / `--color-muted` / `--color-border` / `--color-input` / `--color-foreground` / `--color-primary` / `--color-signal` / `--color-ring` / `--color-income` / `--color-expense` / `--color-info` / `--color-chart-1…5` |
 | 表面阶梯 + 模式参数 | `:root, [data-mode="light"]` 与 `.dark, [data-mode="dark"]` | `--s-base` / `--s-card` / `--s-hover` / `--s-float` / `--s-sunken` / `--s-ink` / `--s-muted`、`--hue`、`--chroma-base`、`--chroma-scale`、`--chroma`、`--line`、`--line-input`、`--signal-l/-c/-h/-lift`、`--income` / `--expense` / `--info`、`--chart-1…8` / `--chart-grid` |
-| 深度 | 模式块（不进 `@theme`，避免被 Tailwind 裁剪） | `--bevel-hi` / `--bevel-lo` / `--bevel-well-lip`、`--shadow-contact` / `--shadow-float` / `--shadow-well`、`--surface-raise` / `--surface-well`、`--grid-line` / `--grid-major` |
+| 深度 | 模式块（不进 `@theme`，避免被 Tailwind 裁剪） | `--bevel-hi` / `--bevel-lo` / `--bevel-well-lip`、`--shadow-contact` / `--shadow-float` / `--shadow-well`、`--surface-raise` / `--surface-well` |
 
 表面统一是 `oklch(lightness chroma hue)`：亮度单独成阶，色相与色度抽成参数，
 `--chroma: calc(var(--chroma-base) * var(--chroma-scale))`，所以新增一套氛围只需两行。
@@ -36,6 +36,8 @@
 | `float` | `--color-popover` 78% + `backdrop-filter: blur(20px) saturate(1.2)` + `--shadow-float` | 弹出层 / 临时浮卡 |
 
 同屏对等面板必须共用一条边界语言：单独反转一张卡会读成渲染出错，而不是"更深"。
+应用外壳的侧栏、页头与正文统一使用 `bg-card`；正文不再叠加 `bg-background` 或
+`bg-muted` 底色，亮色与暗色都跟随同一套主题令牌。
 
 圆角是收着而不是没有：`--radius-xs/sm/md/lg/xl/2xl/3xl` = 2/4/6/8/10/14/18px，控件 6px、
 卡片 10px，`rounded-full` 只留给开关与圆点。另在模式块放无前缀 `--radius: 6px`，供
@@ -107,8 +109,8 @@ ECharts（canvas 不解析 `var()`，也不认 CSS 类），并在 `effectiveThe
 
 ## 7. 密度与动效
 
-- 4px 网格；列表行高 36px（`py-2` + 13px 行高）；卡片内距 12/16；表格单元格
-  `px-3 py-2`；侧栏 208px、页头 44px。
+- 4px 网格；通用列表行高 36px（`py-2` + 13px 行高）；交易虚拟列表日期头 44px、
+  账本行 52px；卡片内距 12/16；表格单元格 `px-3 py-2`；侧栏展开 208px / 收缩 64px、页头 44px。
 - 动效 120ms `cubic-bezier(.2, 0, 0, 1)`，无回弹；`prefers-reduced-motion` 全局降到
   0.01ms。
 - 焦点环 `ring-1` 实线（`:focus-visible`），不是 3px 半透明光晕。
@@ -118,12 +120,12 @@ ECharts（canvas 不解析 `var()`，也不认 CSS 类），并在 `effectiveThe
 
 ## 8. 刻度仪器（设计宪法）
 
-一句话：一块被使用中的仪器——底板有刻度，面板有厚度，浮层才是玻璃。
+一句话：一块被使用中的仪器——底板干净，面板有厚度，浮层才是玻璃。
 
 | 项 | 决策 |
 | --- | --- |
 | 信息架构 | 四层尺寸递减：结论（净资产 + 90 日活动热力带）→ 待办 → 趋势 → 分解 |
-| 背景 | 数据即背景：32px 校准网格（横纵同刻），160px 主线（= 五周），左上单一暖光源，`mask` 向边缘渐隐；热力带与网格同基准 |
+| 背景 | 纯净底板 + 左上单一暖光源，径向渐隐；不绘制装饰网格，数据面板与内容自己建立层级 |
 | 光源 | 唯一光源左上 45°：高光在上缘与左缘，阴影紧贴右下 1px（Fluent 的 key shadow 语义），不是 20px 以上的柔光 |
 | 材质 | 内容面板一律不透明；Acrylic 只给临时性表面（弹出层 / 浮卡），也因此不让多块模糊面板边对边叠放 |
 | 动效 | 只留一处呼吸与数据 tick 闪；其余 120ms 无回弹 |

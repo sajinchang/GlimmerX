@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { SupportedLanguage } from "@/i18n";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -110,159 +111,174 @@ export function SettingsPage() {
 
   return (
     <div className="h-full overflow-auto">
-      <div className="max-w-md space-y-8">
-        {/* Theme */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium">{t("settings.theme")}</label>
-          <div className="flex gap-2">
-            {THEME_ITEMS.map((item) => (
-              <button
-                key={item.value}
-                onClick={() => setMode(item.value)}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
-                  mode === item.value
-                    ? "border-signal bg-signal/5 text-foreground"
-                    : "text-muted-foreground hover:bg-accent",
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                {t(
-                  `navigation.theme${item.value.charAt(0).toUpperCase() + item.value.slice(1)}`,
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Preset: one look, not a hue wheel */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium">{t("settings.preset")}</label>
-          <div className="grid grid-cols-2 gap-2">
-            {PRESET_ITEMS.map((item) => {
-              const active = preset === item.value;
-              return (
+      <div
+        data-slot="settings-grid"
+        className="grid w-full max-w-md grid-cols-1 items-start gap-x-12 gap-y-8 lg:max-w-none lg:grid-cols-2"
+      >
+        <div className="min-w-0 space-y-8">
+          {/* Theme */}
+          <div className="space-y-3">
+            <label className="text-sm font-medium">{t("settings.theme")}</label>
+            <div
+              role="group"
+              aria-label={t("settings.theme")}
+              className="flex gap-2"
+            >
+              {THEME_ITEMS.map((item) => (
                 <button
                   key={item.value}
                   type="button"
-                  onClick={() => setPreset(item.value)}
-                  aria-pressed={active}
+                  aria-pressed={mode === item.value}
+                  onClick={() => setMode(item.value)}
                   className={cn(
-                    "rounded-md border p-2 text-left transition-colors",
-                    active
-                      ? "border-signal bg-signal/5"
-                      : "border-border hover:bg-accent",
+                    "flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
+                    mode === item.value
+                      ? "border-signal bg-signal/5 text-foreground"
+                      : "text-muted-foreground hover:bg-accent",
                   )}
                 >
-                  <PresetPreview preset={item.value} />
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">
-                      {t(item.labelKey)}
-                    </span>
-                    {active && <Check className="size-3.5 text-signal" />}
-                  </div>
-                  <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">
-                    {t(item.descKey)}
-                  </span>
+                  <item.icon className="h-4 w-4" />
+                  {t(
+                    `navigation.theme${item.value.charAt(0).toUpperCase() + item.value.slice(1)}`,
+                  )}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Language */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium">
-            {t("settings.language")}
-          </label>
-          <Select
-            value={language}
-            onValueChange={(v) => setLanguage(v as SupportedLanguage)}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
               ))}
-            </SelectContent>
-          </Select>
-        </div>
+            </div>
+          </div>
 
-        {/* Security */}
-        <div className="space-y-4">
-          <label className="text-sm font-medium">
-            {t("settings.security")}
-          </label>
+          {/* Preset: one look, not a hue wheel */}
+          <div className="space-y-3">
+            <label className="text-sm font-medium">
+              {t("settings.preset")}
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {PRESET_ITEMS.map((item) => {
+                const active = preset === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => setPreset(item.value)}
+                    aria-pressed={active}
+                    className={cn(
+                      "rounded-md border p-2 text-left transition-colors",
+                      active
+                        ? "border-signal bg-signal/5"
+                        : "border-border hover:bg-accent",
+                    )}
+                  >
+                    <PresetPreview preset={item.value} />
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium">
+                        {t(item.labelKey)}
+                      </span>
+                      {active && <Check className="size-3.5 text-signal" />}
+                    </div>
+                    <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">
+                      {t(item.descKey)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-          <div className="space-y-2">
-            <label className="text-sm">{t("settings.autoLock")}</label>
+          {/* Language */}
+          <div className="space-y-3">
+            <Label htmlFor="settings-language">{t("settings.language")}</Label>
             <Select
-              value={String(autoLockMinutes)}
-              onValueChange={(v) => setAutoLockMinutes(Number(v))}
+              value={language}
+              onValueChange={(v) => setLanguage(v as SupportedLanguage)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="settings-language" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {AUTO_LOCK_CHOICES.map((minutes) => (
-                  <SelectItem key={minutes} value={String(minutes)}>
-                    {minutes === 0
-                      ? t("settings.autoLockOff")
-                      : t("settings.autoLockMinutes", { count: minutes })}
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">
-              {t("settings.autoLockDesc")}
-            </p>
           </div>
 
-          <button
-            onClick={() => setPasswordDialogOpen(true)}
-            className="flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
-          >
-            {t("settings.changePassword")}
-          </button>
+          {/* Security */}
+          <div className="space-y-4">
+            <label className="text-sm font-medium">
+              {t("settings.security")}
+            </label>
+
+            <div className="space-y-2">
+              <Label htmlFor="settings-auto-lock">
+                {t("settings.autoLock")}
+              </Label>
+              <Select
+                value={String(autoLockMinutes)}
+                onValueChange={(v) => setAutoLockMinutes(Number(v))}
+              >
+                <SelectTrigger id="settings-auto-lock" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AUTO_LOCK_CHOICES.map((minutes) => (
+                    <SelectItem key={minutes} value={String(minutes)}>
+                      {minutes === 0
+                        ? t("settings.autoLockOff")
+                        : t("settings.autoLockMinutes", { count: minutes })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {t("settings.autoLockDesc")}
+              </p>
+            </div>
+
+            <button
+              onClick={() => setPasswordDialogOpen(true)}
+              className="flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+            >
+              {t("settings.changePassword")}
+            </button>
+          </div>
         </div>
 
-        {/* Data health. The audit is a diagnostic, not a report: it answers
+        <div className="min-w-0 space-y-8">
+          {/* Data health. The audit is a diagnostic, not a report: it answers
             "is the ledger internally consistent", which belongs next to the
             backup and the password rather than beside the cash-flow charts. */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium">
-            {t("settings.dataAudit")}
-          </label>
-          <p className="text-xs text-muted-foreground">
-            {t("settings.dataAuditDesc")}
-          </p>
-          <button
-            type="button"
-            onClick={() => setAuditOpen(true)}
-            className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
-          >
-            <Stethoscope className="size-3.5" strokeWidth={1.75} />
-            {t("settings.runAudit")}
-          </button>
-        </div>
+          <div className="space-y-3">
+            <label className="text-sm font-medium">
+              {t("settings.dataAudit")}
+            </label>
+            <p className="text-xs text-muted-foreground">
+              {t("settings.dataAuditDesc")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setAuditOpen(true)}
+              className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+            >
+              <Stethoscope className="size-3.5" strokeWidth={1.75} />
+              {t("settings.runAudit")}
+            </button>
+          </div>
 
-        {/* AI Bookkeeping */}
-        <div className="space-y-3">
-          <AiSettingsSection />
-        </div>
+          {/* AI Bookkeeping */}
+          <div className="space-y-3">
+            <AiSettingsSection />
+          </div>
 
-        {/* Automation: local MCP server for external agents */}
-        <div className="space-y-3">
-          <McpSettingsSection />
-        </div>
+          {/* Automation: local MCP server for external agents */}
+          <div className="space-y-3">
+            <McpSettingsSection />
+          </div>
 
-        {/* Data Management */}
-        <div className="space-y-3">
-          <DataManagementSection />
+          {/* Data Management */}
+          <div className="space-y-3">
+            <DataManagementSection />
+          </div>
         </div>
       </div>
 

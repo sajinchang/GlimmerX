@@ -158,6 +158,7 @@ export function CategoryForm({
           <div className="space-y-2">
             <Label htmlFor="category-icon">{t("categories.icon")}</Label>
             <IconPicker
+              id="category-icon"
               value={formValues.icon ?? ""}
               onChange={(icon) => setFormValues((prev) => ({ ...prev, icon }))}
             />

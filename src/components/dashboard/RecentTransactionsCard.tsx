@@ -70,10 +70,10 @@ export function RecentTransactionsCard() {
     <Card elevation="raise" className="flex min-h-0 flex-1 flex-col">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>{t("dashboard.recentTransactions")}</CardTitle>
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" size="sm" className="pr-0" asChild>
           <Link to="/transactions">
             {t("dashboard.viewAll")}
-            <ArrowRight className="ml-1 size-3.5" />
+            <ArrowRight className="size-3.5" />
           </Link>
         </Button>
       </CardHeader>

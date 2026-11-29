@@ -80,6 +80,7 @@ path / label / last_opened；打开前校验文件存在，失效条目自动清
 
 | 快捷键 | 操作 |
 | --- | --- |
+| `Ctrl/Cmd + B` | 展开 / 收缩侧栏 |
 | `Ctrl/Cmd + Shift + I` | 打开 AI 记账输入框 |
 | `Ctrl/Cmd + Enter` | 提交 AI 记账输入 |
 | `Ctrl/Cmd + Z` | AI 输入框内撤回上一次输入 |

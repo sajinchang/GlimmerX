@@ -59,7 +59,7 @@
 | 后端「有没有下一页」 | 取 `LIMIT page_size + 1`，多出的那行只用于置 `has_next`，随后 `truncate` 掉 | 每页多取 1 行 |
 | 后端总数 | **不执行 COUNT**：`total_count` / `total_pages` 为 `null` | 每次翻页零 COUNT 开销 |
 | 前端取样 | `useInfiniteQuery`，`pageSize: 100`，`getNextPageParam` 依赖 `pagination.hasNext` | 每页 100 条 |
-| 前端渲染 | 全量交给虚拟滚动（`@tanstack/react-virtual`），行高估算：日期头 44px、交易行 64px，`overscan: 10`，容器 `contain: strict` | 恒开，无「小数据量退回普通列表」分支 |
+| 前端渲染 | 全量交给虚拟滚动（`@tanstack/react-virtual`），行高估算：日期头 44px、交易行 52px，`overscan: 10`，容器 `contain: strict` | 恒开，无「小数据量退回普通列表」分支 |
 | 触底加载 | `IntersectionObserver` 观察列表底部哨兵，`threshold: 0.1`、`rootMargin: 200px`，`hasNextPage && !isFetchingNextPage` 时才挂观察器 | 提前 200px 预取 |
 
 阈值取值的理由：页大小 100 让「一屏 20 行」的滚动体会在 5 屏后才触底，配合 200px 预取几乎看不到加载态；虚拟化是唯一渲染路径，避免在小数据量和大数据量之间维护两套列表代码。
@@ -67,20 +67,21 @@
 ### 2.4 按日期分组
 
 - 分组在**后端**完成：`build_date_groups` 按 `item.date` 聚成 `TransactionDateGroup { date, date_display, items, day_total }`，`date_display` 形如 `2026年3月15日`；组间按 `date` 倒序。
-- `day_total` = 该日所有 `display_amount` 之和，**由后端计算**，前端不做金额运算（AGENTS.md 约束）。
-- 前端跨页时用 `mergeDateGroups` 合并多页结果：同 `date` 的组拼接 `items` 并把后端给的 `dayTotal` 相加（相加的是后端算好的数，不是前端重算）。
+- `day_total` = 该日所有 `display_amount` 之和，**由后端计算**，前端不做金额运算（AGENTS.md 约束）。它是借方发生额而非净现金流，因此当前列表 UI 不展示，避免把口径不同的数字放进金额列。
+- 前端跨页时用 `mergeDateGroups` 合并多页结果：同 `date` 的组拼接 `items`，不合并或展示 `dayTotal`，避免在前端进行金额运算。
 - 虚拟列表使用扁平化的 `VirtualListItem`：日期头 + 交易行交错，一种滚动容器同时承载分组标题与行。
 
 ### 2.5 交互与状态
 
 | 行为 | 说明 |
 | --- | --- |
-| 搜索框输入 | 写入 `descriptionQuery` 并重置为重新分页；空串则清空该条件 |
-| 筛选面板 | 日期范围、金额区间（失焦时把 `35.00` 解析成 `3500` 分并 `Math.round`，负数与非法输入置空）、账户、分类；「全部」映射为 `undefined`；有任一条件才展开 |
-| 清除筛选 | 恢复 `{ pageSize: 100, sortBy: "date", sortOrder: "desc" }` 并清空搜索词 |
+| 搜索框输入 | 写入 `descriptionQuery` 并重置为重新分页；空串则清空该条件。占位文案只承诺描述搜索，不宣称搜索账户或分类 |
+| 筛选面板 | 日期范围、账户、分类保持常驻；金额区间收进「更多筛选」浮层。金额失焦时用 `parseAmountToCents` 解析，负数与非法输入忽略；「全部」映射为 `undefined`；有任一条件才显示清除入口 |
+| 清除筛选 | 恢复 `{ pageSize: 100, sortBy: "date", sortOrder: "desc" }` 并清空搜索词；无结果空态也提供同一清除入口 |
 | 空态 | 加载中 → 加载文案；请求失败 → 通用错误；`flattenedItems` 为空 → 有关键字显示「无搜索结果」，否则「暂无交易」 |
-| 卡片 | 描述、分类徽章（多个分类显示前两个 + 「还有 N 个」，分隔符本地化）、分录摘要（负数在前、正数在后，各按绝对值降序，中间箭头）、金额按 `flowAmount` 正负着色 |
-| 行内操作 | 悬停显示「编辑 / 删除」快捷入口；点击行进入详情 |
+| 账本行 | 固定三列：描述 / 分类、账户路径、金额。描述是第一层级，分类为次级文字；分录只显示账户路径，不重复分录金额；行内日期与录入时间由日期分组和详情页承担 |
+| 金额 | 支出 / 收入使用带符号的 `flowAmount`（`-¥` / `+¥`）并着色；自有账户互转使用中性色展示 `displayAmount`。只有最右侧金额使用收支语义色 |
+| 行内操作 | 悬停显示「编辑 / 删除」快捷入口；整行可点击，也可用 Enter / Space 打开详情 |
 
 ## 三、查询实现要点
 
@@ -102,10 +103,10 @@
 | --- | --- | --- | --- |
 | `display_amount` | `SUM(CASE WHEN p.amount > 0 THEN p.amount ELSE 0 END)` | 借方合计，即「这笔交易多大」；恒 `>= 0` | 支出 3500、收入 500000、转账 10000 都是正数 |
 | `flow_amount` | `SUM(CASE WHEN a.type IN ('asset','liability') THEN p.amount ELSE 0 END)` | 资产负债表侧净变动，即「钱往哪走」 | 支出为负、收入为正、自有账户间转账为 0 |
-| `day_total` | 当日 `display_amount` 之和 | 日期分组小计 | — |
+| `day_total` | 当日 `display_amount` 之和 | 当日借方发生额；当前列表 UI 不展示 | — |
 | `debit_total` / `credit_total` | 详情里分录的正数之和 / 负数之和 | 详情页合计与平衡校验 | 二者相加为 0 即平衡 |
 
-`display_amount` 永远非负，无法区分「付出」与「收到」；早期 UI 用它着色，导致每一行都渲染成绿色，现改为按 `flow_amount` 的符号着色（正 = 收入色、负 = 支出色、0 = 中性）。**所有金额均在 SQL/后端计算，前端只格式化、不做加减。**
+`display_amount` 永远非负，无法区分「付出」与「收到」。列表右侧金额对非转账交易展示带符号的 `flow_amount`，对转账展示中性色的 `display_amount`；分录正负只用于排列账户路径，不再用红绿着色。**所有金额均在 SQL/后端计算，前端只格式化、不做加减。**
 
 ## 四、详情页
 
@@ -228,7 +229,7 @@
 | `page_size + 1` 探测下一页，不 COUNT | 避免每次翻页的全量 COUNT；代价是无法显示总页数，产品接受 |
 | 金额全部后端算 | `display_amount` / `flow_amount` / `day_total` / 借贷合计都在 SQL 或后端内存里算，前端只格式化，避免精度与口径分叉 |
 | `flow_amount` 与 `display_amount` 并存 | 前者给符号与着色，后者给「这笔多大」；单用一个都会出错（见 3.3） |
-| 虚拟滚动恒开 | 一套渲染路径，避免小/大数据量的分支维护；行高固定（44 / 64）使估算稳定 |
+| 虚拟滚动恒开 | 一套渲染路径，避免小/大数据量的分支维护；行高固定（44 / 52）使估算稳定 |
 | 编辑整体重建分录 | 单条 diff 无法表达「增删行 + 重排」；重建 + 对账锁定前置检查使「无状态需保留」成立 |
 | 编辑/删除共用一条对账锁 | 两者都会破坏对账单的内部一致性，规则必须相同 |
 | 硬删除 | 单币种账本语义下软删除带来的是「处处要过滤 + 统计口径双份」；可靠性交给备份 |

@@ -1,17 +1,49 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { AiSettingsSection } from "@/components/settings/AiSettingsSection";
 import { renderWithProviders } from "@/test-utils/render";
 import { clickOption, openSelect } from "@/test-utils/radix";
 
-const { api } = vi.hoisted(() => ({
+const { api, languageState } = vi.hoisted(() => ({
   api: {
     accountList: vi.fn(),
     getSetting: vi.fn(),
     setSetting: vi.fn(),
     aiTestConnection: vi.fn(),
   },
+  languageState: { value: "zh" },
 }));
+
+vi.mock("react-i18next", async () => {
+  const [zh, en] = await Promise.all([
+    import("@/i18n/locales/zh.json"),
+    import("@/i18n/locales/en.json"),
+  ]);
+  return {
+    useTranslation: () => {
+      const language = languageState.value;
+      const catalog = (language === "en" ? en.default : zh.default) as Record<
+        string,
+        unknown
+      >;
+      const t = (key: string, options?: Record<string, unknown>) => {
+        let value: unknown = catalog;
+        for (const part of key.split(".")) {
+          value = (value as Record<string, unknown> | undefined)?.[part];
+        }
+        if (typeof value !== "string") return key;
+        if (!options) return value;
+        return Object.entries(options).reduce(
+          (text, [name, replacement]) =>
+            text.replace(`{{${name}}}`, String(replacement)),
+          value,
+        );
+      };
+      return { t, i18n: { language, changeLanguage: vi.fn() } };
+    },
+  };
+});
 
 vi.mock("@/utils/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/utils/api")>();
@@ -26,6 +58,7 @@ const ACCOUNTS = [
 
 describe("AiSettingsSection", () => {
   beforeEach(() => {
+    languageState.value = "zh";
     for (const fn of Object.values(api)) fn.mockReset();
     api.accountList.mockResolvedValue(ACCOUNTS);
     api.getSetting.mockResolvedValue(null);
@@ -71,6 +104,39 @@ describe("AiSettingsSection", () => {
     expect(
       (screen.getByPlaceholderText("sk-...") as HTMLInputElement).value,
     ).toBe("sk-test");
+  });
+
+  it("keeps unsaved edits when the translation function changes", async () => {
+    function LanguageHarness() {
+      const [, renderAgain] = useState(0);
+      return (
+        <>
+          <button
+            onClick={() => {
+              languageState.value = "en";
+              renderAgain((value) => value + 1);
+            }}
+          >
+            change language
+          </button>
+          <AiSettingsSection />
+        </>
+      );
+    }
+
+    renderWithProviders(<LanguageHarness />);
+    await waitFor(() => expect(api.getSetting).toHaveBeenCalledTimes(5));
+
+    const baseUrl = screen.getByPlaceholderText(
+      "https://api.openai.com/v1",
+    ) as HTMLInputElement;
+    fireEvent.change(baseUrl, {
+      target: { value: "https://draft.example/v1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "change language" }));
+
+    expect(baseUrl).toHaveValue("https://draft.example/v1");
+    expect(api.getSetting).toHaveBeenCalledTimes(5);
   });
 
   it("reports a setting it cannot read", async () => {

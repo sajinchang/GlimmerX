@@ -130,7 +130,7 @@ export function AccountBalanceList() {
                 <div key={type}>
                   <Button
                     variant="ghost"
-                    className="h-auto w-full justify-between px-1 py-1 text-xs font-medium text-foreground hover:bg-transparent"
+                    className="h-auto w-full justify-between px-0 py-1 text-xs font-medium text-foreground hover:bg-transparent"
                     onClick={() => toggleType(type)}
                   >
                     <div className="flex items-center gap-1.5">
@@ -150,7 +150,7 @@ export function AccountBalanceList() {
                   </Button>
 
                   {isExpanded && (
-                    <div className="pl-1">
+                    <div>
                       {accountsOfType.map((account) => {
                         const balance = balancesMap[account.id] ?? 0;
                         const displayBalance = getLiabilityDisplayBalance(

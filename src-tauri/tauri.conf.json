@@ -13,7 +13,9 @@
       {
         "title": "GlimmerX",
         "width": 1200,
-        "height": 800
+        "minWidth": 640,
+        "height": 800,
+        "decorations": false
       }
     ],
     "security": {

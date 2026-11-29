@@ -126,6 +126,10 @@ describe("AccountBalanceList", () => {
 
     expect(await screen.findByText("现金")).toBeInTheDocument();
     expect(screen.getByText("花呗")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /资产/ })).toHaveClass("px-0");
+    expect(
+      screen.getByText("现金").parentElement?.parentElement,
+    ).not.toHaveClass("pl-1");
     // An income account is not part of the balance sheet.
     expect(screen.queryByText("收入")).toBeNull();
   });

@@ -297,11 +297,17 @@
     "iconCategories": {
       "food": "Food",
       "transport": "Transport",
+      "travel": "Travel",
       "money": "Finance",
+      "insuranceTaxes": "Insurance & Taxes",
       "shopping": "Shopping",
       "home": "Home",
+      "family": "Family & Kids",
       "health": "Health",
+      "pets": "Pets",
       "entertainment": "Entertainment",
+      "education": "Education",
+      "subscriptions": "Subscriptions",
       "work": "Work",
       "income": "Income",
       "other": "Other"
@@ -345,6 +351,10 @@
   "transactions": {
     "title": "Transactions",
     "subtitle": "View and manage your financial transactions",
+    "allTransactions": "All transactions",
+    "filteredScope": "Filtered",
+    "dateNewestFirst": "Newest first",
+    "accountPath": "Account path",
     "groupAccounts": "Accounts",
     "groupCategories": "Categories",
     "selectAccountOrCategory": "Account or category",
@@ -387,11 +397,10 @@
       "example2": "Dining expense +100 (expense record)"
     },
     "showFilters": "Show Filters",
-    "searchPlaceholder": "Search description, account, category...",
+    "searchPlaceholder": "Search transaction description...",
     "noResults": "No matching transactions found",
     "searchTruncated": "Showing top {{limit}} results. Refine search for more specific results.",
     "totalCount": "transactions",
-    "dayTotal": "Day Total",
     "pagination": "Page {{page}} / {{total}}",
     "delete": {
       "title": "Delete Transaction",
@@ -406,6 +415,9 @@
     },
     "filter": {
       "date": "Date",
+      "more": "More filters",
+      "allAccounts": "All accounts",
+      "allCategories": "All categories",
       "from": "From",
       "to": "To",
       "amount": "Amount",
@@ -430,7 +442,20 @@
       "updatedAt": "Last Updated"
     }
   },
+  "window": {
+    "controls": "Window controls",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close",
+    "actionFailed": "Window action failed"
+  },
   "navigation": {
+    "sidebar": "Sidebar",
+    "primary": "Primary navigation",
+    "secondary": "Secondary navigation",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
     "overview": "Overview",
     "accounts": "Accounts",
     "transactions": "Transactions",

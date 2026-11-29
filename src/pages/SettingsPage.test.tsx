@@ -99,6 +99,15 @@ describe("SettingsPage", () => {
     // page itself must not need it.
     expect(container.textContent?.length).toBeGreaterThan(0);
     expect((await screen.findAllByText("主题")).length).toBeGreaterThan(0);
+
+    const grid = container.querySelector('[data-slot="settings-grid"]');
+    expect(grid).toHaveClass(
+      "max-w-md",
+      "grid-cols-1",
+      "lg:max-w-none",
+      "lg:grid-cols-2",
+    );
+    expect(grid?.children).toHaveLength(2);
   });
 
   it("offers the theme presets", async () => {
@@ -110,27 +119,29 @@ describe("SettingsPage", () => {
   it("switches the theme", async () => {
     renderWithProviders(<SettingsPage />);
 
-    fireEvent.click((await screen.findAllByText("暗色"))[0] as HTMLElement);
+    const dark = await screen.findByRole("button", { name: "暗色" });
+    fireEvent.click(dark);
 
     await waitFor(() => expect(useThemeStore.getState().mode).toBe("dark"));
+    expect(dark).toHaveAttribute("aria-pressed", "true");
   });
 
   it("picks a preset", async () => {
     renderWithProviders(<SettingsPage />);
 
-    const presets = await screen.findAllByRole("button", { pressed: false });
-    fireEvent.click(presets[0] as HTMLElement);
+    const preset = await screen.findByRole("button", { name: /冷终端/ });
+    fireEvent.click(preset);
 
     await waitFor(() =>
-      expect(useThemeStore.getState().preset).not.toBe("terminal"),
+      expect(useThemeStore.getState().preset).toBe("terminal-cool"),
     );
   });
 
   it("changes the language", async () => {
     renderWithProviders(<SettingsPage />);
 
-    const triggers = await screen.findAllByRole("combobox");
-    await openSelect(triggers[0] as HTMLElement);
+    const language = await screen.findByRole("combobox", { name: "语言" });
+    await openSelect(language);
     clickOption("English");
 
     await waitFor(() =>
@@ -141,8 +152,10 @@ describe("SettingsPage", () => {
   it("changes how long the ledger stays open", async () => {
     renderWithProviders(<SettingsPage />);
 
-    const triggers = await screen.findAllByRole("combobox");
-    await openSelect(triggers[1] as HTMLElement);
+    const autoLock = await screen.findByRole("combobox", {
+      name: "自动锁定",
+    });
+    await openSelect(autoLock);
     clickOption("5 分钟");
 
     await waitFor(() =>

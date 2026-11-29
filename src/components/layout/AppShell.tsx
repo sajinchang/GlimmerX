@@ -6,40 +6,56 @@ import { QuickAddDialog } from "@/components/transactions/QuickAddDialog";
 import { AiInputDialog } from "@/components/transactions/AiInputDialog";
 import { HeaderProvider } from "@/contexts/HeaderContext";
 import { useUiStore } from "@/stores/uiStore";
+import { useSidebar } from "@/hooks/useSidebar";
 
 export function AppShell() {
   const quickAddOpen = useUiStore((state) => state.quickAddOpen);
   const setQuickAddOpen = useUiStore((state) => state.setQuickAddOpen);
+  const { toggle: toggleSidebar } = useSidebar();
   const [aiInputOpen, setAiInputOpen] = useState(false);
 
   const openAiInput = useCallback(() => setAiInputOpen(true), []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "I") {
+      if (e.repeat) return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && key === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === "i") {
         e.preventDefault();
         openAiInput();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [openAiInput]);
+  }, [openAiInput, toggleSidebar]);
 
   return (
     <HeaderProvider>
-      {/* `h-screen … overflow-hidden` is the window frame. Print cannot use a
-          frame — the page has to grow — so the three elements below carry
-          `data-print` for the rules in globals.css that unclip them. */}
-      <div data-print="shell" className="flex h-screen w-full overflow-hidden">
-        <Sidebar />
-        <div data-print="pane" className="flex flex-1 flex-col overflow-hidden">
-          <Header
-            onQuickAdd={() => setQuickAddOpen(true)}
-            onAiInput={() => setAiInputOpen(true)}
-          />
-          <main data-print="page" className="flex-1 overflow-auto p-3">
-            <Outlet />
-          </main>
+      <div
+        data-print="shell"
+        className="flex h-screen w-full flex-col overflow-hidden bg-card"
+      >
+        <Header
+          onQuickAdd={() => setQuickAddOpen(true)}
+          onAiInput={() => setAiInputOpen(true)}
+        />
+        <div className="flex min-h-0 flex-1">
+          <Sidebar />
+          <div
+            data-print="pane"
+            className="flex min-w-0 flex-1 flex-col overflow-hidden"
+          >
+            <main
+              data-print="page"
+              className="flex-1 overflow-auto bg-card p-3"
+            >
+              <Outlet />
+            </main>
+          </div>
         </div>
         <QuickAddDialog open={quickAddOpen} onOpenChange={setQuickAddOpen} />
         <AiInputDialog open={aiInputOpen} onOpenChange={setAiInputOpen} />

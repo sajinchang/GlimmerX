@@ -297,11 +297,17 @@
     "iconCategories": {
       "food": "餐饮",
       "transport": "交通",
+      "travel": "旅行",
       "money": "金融",
+      "insuranceTaxes": "保险税费",
       "shopping": "购物",
       "home": "居家",
+      "family": "育儿家庭",
       "health": "健康",
+      "pets": "宠物",
       "entertainment": "娱乐",
+      "education": "教育",
+      "subscriptions": "订阅服务",
       "work": "工作",
       "income": "收入",
       "other": "其他"
@@ -345,6 +351,10 @@
   "transactions": {
     "title": "交易",
     "subtitle": "查看和管理您的财务交易",
+    "allTransactions": "全部交易",
+    "filteredScope": "已筛选",
+    "dateNewestFirst": "按日期倒序",
+    "accountPath": "账户路径",
     "groupAccounts": "账户",
     "groupCategories": "分类",
     "selectAccountOrCategory": "选择账户或分类",
@@ -387,11 +397,10 @@
       "example2": "餐饮支出 +100（消费金额记录）"
     },
     "showFilters": "显示筛选",
-    "searchPlaceholder": "搜索交易描述、账户、分类...",
+    "searchPlaceholder": "搜索交易描述...",
     "noResults": "未找到匹配的交易",
     "searchTruncated": "显示前 {{limit}} 条结果。请细化搜索条件以获取更精确结果。",
     "totalCount": "条",
-    "dayTotal": "当日合计",
     "pagination": "第 {{page}} / {{total}} 页",
     "delete": {
       "title": "删除交易",
@@ -406,6 +415,9 @@
     },
     "filter": {
       "date": "日期",
+      "more": "更多筛选",
+      "allAccounts": "全部账户",
+      "allCategories": "全部分类",
       "from": "开始",
       "to": "结束",
       "amount": "金额",
@@ -430,7 +442,20 @@
       "updatedAt": "最后更新"
     }
   },
+  "window": {
+    "controls": "窗口控制",
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "还原",
+    "close": "关闭",
+    "actionFailed": "窗口操作失败"
+  },
   "navigation": {
+    "sidebar": "侧栏",
+    "primary": "主导航",
+    "secondary": "辅助导航",
+    "collapseSidebar": "收缩侧栏",
+    "expandSidebar": "展开侧栏",
     "overview": "概览",
     "accounts": "账户",
     "transactions": "交易",

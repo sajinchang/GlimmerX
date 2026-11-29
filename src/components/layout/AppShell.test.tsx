@@ -13,7 +13,7 @@ vi.mock("@/components/layout/Header", () => ({
     onQuickAdd?: () => void;
     onAiInput?: () => void;
   }) => (
-    <div>
+    <div data-testid="header">
       <button onClick={onQuickAdd}>quick</button>
       <button onClick={onAiInput}>ai</button>
     </div>
@@ -33,14 +33,25 @@ import { useUiStore } from "@/stores/uiStore";
 
 describe("AppShell", () => {
   beforeEach(() => {
-    useUiStore.setState({ quickAddOpen: false });
+    useUiStore.setState({
+      quickAddOpen: false,
+      sidebarCollapsed: null,
+    });
+    localStorage.removeItem("glimmerx:sidebar-collapsed");
   });
 
   it("puts the navigation, the header and the page together", () => {
     renderWithProviders(<AppShell />);
 
     expect(screen.getByTestId("sidebar")).toBeInTheDocument();
+    expect(screen.getByTestId("header")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "quick" })).toBeInTheDocument();
+  });
+
+  it("uses the theme card surface for page content", () => {
+    renderWithProviders(<AppShell />);
+
+    expect(screen.getByRole("main")).toHaveClass("bg-card");
   });
 
   it("opens the quick add dialog", () => {
@@ -67,10 +78,35 @@ describe("AppShell", () => {
     expect(screen.getByTestId("ai-input")).toBeInTheDocument();
   });
 
-  it("leaves the AI input alone for other keys", () => {
+  it("toggles the sidebar with Ctrl+B", () => {
     renderWithProviders(<AppShell />);
 
-    fireEvent.keyDown(window, { key: "i", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+
+    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
+    expect(localStorage.getItem("glimmerx:sidebar-collapsed")).toBe("true");
+  });
+
+  it("toggles the sidebar with Cmd+B", () => {
+    renderWithProviders(<AppShell />);
+
+    fireEvent.keyDown(window, { key: "B", metaKey: true });
+
+    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
+  });
+
+  it("ignores repeated sidebar shortcut keydowns", () => {
+    renderWithProviders(<AppShell />);
+
+    fireEvent.keyDown(window, { key: "b", ctrlKey: true, repeat: true });
+
+    expect(useUiStore.getState().sidebarCollapsed).toBeNull();
+  });
+
+  it("leaves the AI input alone for unrelated shortcuts", () => {
+    renderWithProviders(<AppShell />);
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true, shiftKey: true });
 
     expect(screen.queryByTestId("ai-input")).toBeNull();
   });

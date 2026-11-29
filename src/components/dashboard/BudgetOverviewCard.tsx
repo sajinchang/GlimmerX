@@ -44,10 +44,10 @@ export function BudgetOverviewCard() {
     <Card elevation="raise" className="flex min-h-[120px] flex-1 flex-col">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>{t("dashboard.budgetOverview")}</CardTitle>
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" size="sm" className="pr-0" asChild>
           <Link to="/budgets">
             {t("dashboard.viewAllBudgets")}
-            <ArrowRight className="ml-1 size-3.5" />
+            <ArrowRight className="size-3.5" />
           </Link>
         </Button>
       </CardHeader>

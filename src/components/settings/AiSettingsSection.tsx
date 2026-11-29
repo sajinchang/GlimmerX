@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -38,6 +38,8 @@ const PROVIDERS: { value: AiProvider; labelKey: string }[] = [
 
 export function AiSettingsSection() {
   const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [provider, setProvider] = useState<AiProvider>("openai");
   const [baseUrl, setBaseUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -63,6 +65,7 @@ export function AiSettingsSection() {
   );
 
   useEffect(() => {
+    let alive = true;
     (async () => {
       try {
         const [p, url, key, m, d] = await Promise.all([
@@ -72,16 +75,20 @@ export function AiSettingsSection() {
           getSetting("ai.model"),
           getSetting("ai.default_source_account_id"),
         ]);
+        if (!alive) return;
         if (p) setProvider(p as AiProvider);
         if (url) setBaseUrl(url);
         if (key) setApiKey(key);
         if (m) setModel(m);
         if (d) setDefaultSourceAccountId(d);
       } catch (err) {
-        setError(translateErrorMessage(err, t));
+        if (alive) setError(translateErrorMessage(err, tRef.current));
       }
     })();
-  }, [t]);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const handleProviderChange = (value: AiProvider) => {
     setProvider(value);

@@ -78,9 +78,14 @@ function renderFilter(
   return { onChange, onClearFilter };
 }
 
+function openAmountFilters() {
+  fireEvent.click(screen.getByRole("button", { name: "更多筛选" }));
+}
+
 describe("TransactionFilterPanel", () => {
   it("shows what the filter holds", () => {
     renderFilter({ minAmount: 1000, maxAmount: 5000 });
+    openAmountFilters();
 
     expect(screen.getByPlaceholderText("最小")).toHaveValue(10);
     expect(screen.getByPlaceholderText("最大")).toHaveValue(50);
@@ -88,6 +93,7 @@ describe("TransactionFilterPanel", () => {
 
   it("shows an empty range when the filter has none", () => {
     renderFilter();
+    openAmountFilters();
 
     expect(screen.getByPlaceholderText("最小")).toHaveValue(null);
     expect(screen.getByPlaceholderText("最大")).toHaveValue(null);
@@ -95,6 +101,7 @@ describe("TransactionFilterPanel", () => {
 
   it("reads the smallest amount", () => {
     const { onChange } = renderFilter();
+    openAmountFilters();
 
     const min = screen.getByPlaceholderText("最小");
     fireEvent.change(min, { target: { value: "12.50" } });
@@ -105,6 +112,7 @@ describe("TransactionFilterPanel", () => {
 
   it("takes the smallest amount away again", () => {
     const { onChange } = renderFilter({ minAmount: 1000 });
+    openAmountFilters();
 
     const min = screen.getByPlaceholderText("最小");
     fireEvent.change(min, { target: { value: "" } });
@@ -115,6 +123,7 @@ describe("TransactionFilterPanel", () => {
 
   it("ignores an amount that is not money", () => {
     const { onChange } = renderFilter();
+    openAmountFilters();
 
     const max = screen.getByPlaceholderText("最大");
     fireEvent.change(max, { target: { value: "-5" } });
@@ -125,6 +134,7 @@ describe("TransactionFilterPanel", () => {
 
   it("reads the largest amount", () => {
     const { onChange } = renderFilter();
+    openAmountFilters();
 
     const max = screen.getByPlaceholderText("最大");
     fireEvent.change(max, { target: { value: "30" } });
@@ -135,6 +145,7 @@ describe("TransactionFilterPanel", () => {
 
   it("takes the largest amount away again", () => {
     const { onChange } = renderFilter({ maxAmount: 1000 });
+    openAmountFilters();
 
     const max = screen.getByPlaceholderText("最大");
     fireEvent.change(max, { target: { value: "" } });
@@ -166,7 +177,7 @@ describe("TransactionFilterPanel", () => {
   it("clears the filter", () => {
     const { onClearFilter } = renderFilter({ accountId: "acc1" });
 
-    fireEvent.click(screen.getByRole("button", { name: "清除" }));
+    fireEvent.click(screen.getByRole("button", { name: "清除筛选" }));
 
     expect(onClearFilter).toHaveBeenCalled();
   });
@@ -174,7 +185,7 @@ describe("TransactionFilterPanel", () => {
   it("has no clear button when nothing is filtered", () => {
     renderFilter();
 
-    expect(screen.queryByRole("button", { name: "清除" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "清除筛选" })).toBeNull();
   });
 });
 

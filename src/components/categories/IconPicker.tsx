@@ -29,6 +29,12 @@ const ICON_CATEGORIES: Record<string, string[]> = {
     "✈️", // 飞机
     "🚄", // 高铁
   ],
+  travel: [
+    "🏨", // 住宿
+    "🧳", // 行李
+    "🗺️", // 景点
+    "🏕️", // 露营
+  ],
   money: [
     "💰", // 现金
     "💵", // 钞票
@@ -36,6 +42,12 @@ const ICON_CATEGORIES: Record<string, string[]> = {
     "🏦", // 银行
     "📊", // 理财
     "📈", // 投资
+  ],
+  insuranceTaxes: [
+    "🛡️", // 保险
+    "🧾", // 税费
+    "🏛️", // 政务
+    "📑", // 缴费账单
   ],
   shopping: [
     "🛒", // 超市
@@ -55,6 +67,12 @@ const ICON_CATEGORIES: Record<string, string[]> = {
     "🧹", // 清洁
     "🧴", // 日用品
   ],
+  family: [
+    "👶", // 婴儿
+    "🧸", // 玩具
+    "🚼", // 育儿
+    "🎂", // 生日
+  ],
   health: [
     "💊", // 药品
     "🏥", // 医院
@@ -63,17 +81,35 @@ const ICON_CATEGORIES: Record<string, string[]> = {
     "🏃", // 健身
     "💪", // 运动
   ],
+  pets: [
+    "🐶", // 狗
+    "🐱", // 猫
+    "🐟", // 鱼
+    "🦴", // 宠物食品
+  ],
   entertainment: [
     "🎬", // 电影
     "🎵", // 音乐
     "🎮", // 游戏
-    "📚", // 书籍
     "🎨", // 美术
     "🎭", // 演出
   ],
+  education: [
+    "🎓", // 学费
+    "✏️", // 文具
+    "📚", // 书籍
+    "🧑‍🏫", // 培训
+    "🖥️", // 网课
+    "🎒", // 学习用品
+  ],
+  subscriptions: [
+    "📺", // 视频会员
+    "🎧", // 音乐会员
+    "☁️", // 云存储
+    "🌐", // 域名/网络
+  ],
   work: [
     "💼", // 办公
-    "📝", // 文具
     "📅", // 日程
     "💻", // 电脑
     "📱", // 通讯
@@ -88,18 +124,18 @@ const ICON_CATEGORIES: Record<string, string[]> = {
   other: [
     "❓", // 未知
     "💬", // 备注
-    "✏️", // 记录
-    "💡", // 想法
   ],
 };
 
 interface IconPickerProps {
+  id?: string;
   value: string;
   onChange: (icon: string | null) => void;
   disabled?: boolean;
 }
 
 export function IconPicker({
+  id,
   value,
   onChange,
   disabled = false,
@@ -120,6 +156,7 @@ export function IconPicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           variant="outline"
           className="h-10 w-full justify-start gap-2"
           disabled={disabled}
@@ -171,6 +208,7 @@ export function IconPicker({
                   <button
                     key={icon}
                     type="button"
+                    aria-pressed={value === icon}
                     className={`h-8 w-8 rounded flex items-center justify-center text-lg hover:bg-accent transition-colors ${
                       value === icon ? "bg-accent ring-2 ring-primary" : ""
                     }`}

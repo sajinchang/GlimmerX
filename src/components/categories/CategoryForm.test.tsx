@@ -13,9 +13,15 @@ describe("IconPicker", () => {
   });
 
   it("shows the icon it holds", () => {
-    renderWithProviders(<IconPicker value="🍚" onChange={vi.fn()} />);
+    renderWithProviders(
+      <IconPicker id="category-icon" value="🍚" onChange={vi.fn()} />,
+    );
 
     expect(screen.getByText("🍚")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /🍚/ })).toHaveAttribute(
+      "id",
+      "category-icon",
+    );
   });
 
   it("picks an icon", () => {
@@ -28,11 +34,38 @@ describe("IconPicker", () => {
     expect(onChange).toHaveBeenCalledWith("🍕");
   });
 
+  it("offers the new icon groups and keeps moved icons unique", () => {
+    const onChange = vi.fn();
+    renderWithProviders(<IconPicker value="" onChange={onChange} />);
+
+    fireEvent.click(screen.getByText("选择图标"));
+
+    for (const label of [
+      "教育",
+      "旅行",
+      "宠物",
+      "育儿家庭",
+      "订阅服务",
+      "保险税费",
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("📚")).toHaveLength(1);
+    expect(screen.getAllByText("✏️")).toHaveLength(1);
+    expect(screen.getAllByText("💡")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "🎓" }));
+    expect(onChange).toHaveBeenCalledWith("🎓");
+  });
+
   it("takes the icon away again", () => {
     const onChange = vi.fn();
-    renderWithProviders(<IconPicker value="🍚" onChange={onChange} />);
+    renderWithProviders(<IconPicker value="🍕" onChange={onChange} />);
 
-    fireEvent.click(screen.getByText("🍚"));
+    fireEvent.click(screen.getByText("🍕"));
+    expect(
+      screen.getByRole("button", { name: "🍕", pressed: true }),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "清除" }));
 
     expect(onChange).toHaveBeenCalledWith(null);
@@ -96,6 +129,10 @@ describe("CategoryForm", () => {
     expect(
       (document.querySelector("#category-name") as HTMLInputElement).value,
     ).toBe("餐饮");
+    expect(screen.getByLabelText("图标")).toHaveAttribute(
+      "id",
+      "category-icon",
+    );
   });
 
   it("does not ask for the type when it edits", async () => {
